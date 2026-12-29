@@ -6,389 +6,224 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>TOEIC Recorder</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 25px 18px;
-  background: #0b1220;
-  color: white;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-main {
-  max-width: 480px;
-  margin: auto;
-}
-
-h1 {
-  font-size: 29px;
-  margin-bottom: 5px;
-}
-
-.sub {
-  color: #9eafc5;
-}
-
-.card {
-  background: #172438;
-  border-radius: 20px;
-  padding: 22px;
-  margin-top: 22px;
-}
-
-.status {
-  color: #aabbd0;
-}
-
-#timer {
-  text-align: center;
-  font-size: 65px;
-  font-weight: bold;
-  margin: 25px 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.bar {
-  height: 7px;
-  background: #34445c;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-#progress {
-  height: 100%;
-  width: 0%;
-  background: #4c91ff;
-}
-
-label {
-  display: block;
-  margin-top: 18px;
-}
-
-select,
-button {
-  width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  border: 0;
-  font-size: 16px;
-  margin-top: 14px;
-}
-
-select {
-  background: #0d1829;
-  color: white;
-}
-
-button {
-  font-weight: bold;
-}
-
-#start {
-  background: #347ff0;
-  color: white;
-}
-
-#stop {
-  background: #34445c;
-  color: white;
-}
-
-button:disabled {
-  opacity: 0.4;
-}
-
-small {
-  display: block;
-  color: #9eafc5;
-  line-height: 1.6;
-  margin-top: 15px;
-}
-
-a {
-  display: block;
-  color: #83b5ff;
-  margin-top: 18px;
-}
-
-audio {
-  width: 100%;
-  margin-top: 15px;
-}
-
-footer {
-  color: #8799b0;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-  margin-top: 25px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:25px 18px;background:#0b1220;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:480px;margin:auto}
+h1{font-size:29px;margin-bottom:5px}
+.sub{color:#9eafc5}
+.card{background:#172438;border-radius:20px;padding:22px;margin-top:22px}
+.status{color:#aabbd0}
+#timer{text-align:center;font-size:65px;font-weight:bold;margin:25px 0;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:#34445c;border-radius:10px;overflow:hidden}
+#progress{height:100%;width:0;background:#4c91ff}
+label{display:block;margin-top:18px}
+select,button{width:100%;padding:16px;border-radius:12px;border:0;font-size:16px;margin-top:14px}
+select{background:#0d1829;color:white}
+button{font-weight:bold}
+#start{background:#347ff0;color:white}
+#stop{background:#34445c;color:white}
+#share{background:#168d75;color:white}
+button:disabled{opacity:.4}
+small{display:block;color:#9eafc5;line-height:1.6;margin-top:15px}
+a{display:block;color:#83b5ff;margin-top:18px}
+audio{width:100%;margin-top:15px}
+footer{color:#8799b0;font-size:12px;line-height:1.5;text-align:center;margin-top:25px}
 </style>
 </head>
-
 <body>
 <main>
-
 <h1>TOEIC Recorder</h1>
 <p class="sub">Luyện nghe tự động · iPhone</p>
 
 <div class="card">
-
 <p class="status" id="status">● Sẵn sàng ghi âm</p>
-
 <div id="timer">00:20</div>
-
-<div class="bar">
-  <div id="progress"></div>
-</div>
+<div class="bar"><div id="progress"></div></div>
 
 <label>Thời gian mỗi lượt</label>
-
 <select id="duration">
-  <option value="20" selected>20 giây (Test nhanh)</option>
-  <option value="240">4 phút</option>
-  <option value="300">5 phút</option>
+<option value="20" selected>20 giây (Test nhanh)</option>
+<option value="240">4 phút</option>
+<option value="300">5 phút</option>
 </select>
 
 <button id="start">BẮT ĐẦU GHI ÂM</button>
-
 <button id="stop" disabled>DỪNG GHI ÂM</button>
-
-<small>
-Cho phép truy cập micro khi được hỏi.
-Giữ Safari mở và không khóa màn hình khi ghi âm.
-</small>
-
+<small>Cho phép truy cập micro khi được hỏi. Giữ Safari mở và không khóa màn hình khi ghi âm.</small>
 </div>
 
 <div class="card">
-
 <h3>Bản ghi gần nhất</h3>
-
 <p id="info">Chưa có bản ghi.</p>
-
 <audio id="audio" controls hidden></audio>
-
 <a id="download" hidden>Tải file audio</a>
-
+<button id="share" hidden>CHIA SẺ AUDIO VỚI CHATGPT</button>
+<p id="shareInfo" class="sub" hidden>Chọn ChatGPT trong bảng chia sẻ của iPhone nếu ứng dụng xuất hiện.</p>
 </div>
 
-<footer>
-TOEIC Recorder · Phiên bản thử nghiệm miễn phí
-</footer>
-
+<footer>TOEIC Recorder · Phiên bản thử nghiệm miễn phí</footer>
 </main>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-let recorder = null;
-let stream = null;
-let chunks = [];
-let timer = null;
+let recorder=null;
+let stream=null;
+let chunks=[];
+let timer=null;
+let remaining=20;
+let total=20;
+let startedAt=0;
+let blobUrl=null;
+let latestBlob=null;
+let isStopping=false;
 
-let remaining = 20;
-let total = 20;
-let startedAt = 0;
-let blobUrl = null;
-let isStopping = false;
-
-function display() {
-  remaining = Math.max(0, remaining);
-
-  const minutes = String(
-    Math.floor(remaining / 60)
-  ).padStart(2, '0');
-
-  const seconds = String(
-    remaining % 60
-  ).padStart(2, '0');
-
-  $('timer').textContent =
-    minutes + ':' + seconds;
-
-  const percent =
-    ((total - remaining) / total) * 100;
-
-  $('progress').style.width =
-    Math.min(100, percent) + '%';
+function display(){
+  remaining=Math.max(0,remaining);
+  const m=String(Math.floor(remaining/60)).padStart(2,'0');
+  const s=String(remaining%60).padStart(2,'0');
+  $('timer').textContent=m+':'+s;
+  $('progress').style.width=
+    Math.min(100,(total-remaining)/total*100)+'%';
 }
 
-async function start() {
+async function start(){
+  if(recorder&&recorder.state==='recording')return;
 
-  if (recorder &&
-      recorder.state === 'recording') {
-    return;
-  }
-
-  try {
-
-    if (!navigator.mediaDevices?.getUserMedia ||
-        !window.MediaRecorder) {
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||
+       !window.MediaRecorder){
       alert('Safari không hỗ trợ ghi âm.');
       return;
     }
 
-    stream =
-      await navigator.mediaDevices.getUserMedia({
-        audio: true
-      });
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];
+    isStopping=false;
 
-    chunks = [];
-    isStopping = false;
-
-    const supportedType = [
+    const type=[
       'audio/mp4',
       'audio/webm;codecs=opus',
       'audio/webm'
-    ].find(type =>
-      MediaRecorder.isTypeSupported(type)
-    );
+    ].find(t=>MediaRecorder.isTypeSupported(t));
 
-    recorder = new MediaRecorder(
-      stream,
-      supportedType
-        ? { mimeType: supportedType }
-        : {}
-    );
+    recorder=new MediaRecorder(stream,type?{mimeType:type}:{});
 
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) {
-        chunks.push(event.data);
-      }
+    recorder.ondataavailable=e=>{
+      if(e.data&&e.data.size)chunks.push(e.data);
     };
 
-    recorder.onstop = () => {
+    recorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
 
-      stream.getTracks().forEach(track => {
-        track.stop();
+      const blob=new Blob(chunks,{
+        type:recorder.mimeType||'audio/mp4'
       });
 
-      const blob = new Blob(chunks, {
-        type: recorder.mimeType || 'audio/mp4'
-      });
+      latestBlob=blob;
 
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-      }
+      if(blobUrl)URL.revokeObjectURL(blobUrl);
+      blobUrl=URL.createObjectURL(blob);
 
-      blobUrl = URL.createObjectURL(blob);
+      $('audio').src=blobUrl;
+      $('audio').hidden=false;
 
-      $('audio').src = blobUrl;
-      $('audio').hidden = false;
+      const ext=blob.type.includes('webm')?'webm':'m4a';
+      $('download').href=blobUrl;
+      $('download').download='TOEIC-'+Date.now()+'.'+ext;
+      $('download').hidden=false;
 
-      const extension =
-        blob.type.includes('webm')
-          ? 'webm'
-          : 'm4a';
+      $('share').hidden=false;
+      $('shareInfo').hidden=false;
 
-      $('download').href = blobUrl;
+      $('info').textContent=
+        'Đã ghi '+(blob.size/1024).toFixed(0)+' KB';
 
-      $('download').download =
-        'TOEIC-' + Date.now() + '.' + extension;
+      $('status').textContent='● Đã lưu bản ghi';
+      $('start').disabled=false;
+      $('stop').disabled=true;
+      $('duration').disabled=false;
 
-      $('download').hidden = false;
-
-      $('info').textContent =
-        'Đã ghi ' +
-        (blob.size / 1024).toFixed(0) +
-        ' KB';
-
-      $('status').textContent =
-        '● Đã lưu bản ghi';
-
-      $('start').disabled = false;
-      $('stop').disabled = true;
-      $('duration').disabled = false;
-
-      remaining = 0;
+      remaining=0;
       display();
     };
 
-    total = Number($('duration').value);
-    remaining = total;
-    startedAt = Date.now();
+    total=Number($('duration').value);
+    remaining=total;
+    startedAt=Date.now();
 
     recorder.start(1000);
 
-    $('start').disabled = true;
-    $('stop').disabled = false;
-    $('duration').disabled = true;
-
-    $('status').textContent =
-      '● Đang ghi âm';
+    $('start').disabled=true;
+    $('stop').disabled=false;
+    $('duration').disabled=true;
+    $('status').textContent='● Đang ghi âm';
 
     display();
 
-    timer = setInterval(() => {
-
-      const elapsed = Math.floor(
-        (Date.now() - startedAt) / 1000
-      );
-
-      remaining = total - elapsed;
-
+    timer=setInterval(()=>{
+      const elapsed=Math.floor((Date.now()-startedAt)/1000);
+      remaining=total-elapsed;
       display();
+      if(elapsed>=total)stop();
+    },200);
 
-      if (elapsed >= total) {
-        stop();
-      }
-
-    }, 200);
-
-  } catch (error) {
-
-    $('status').textContent =
-      '● Không mở được micro';
-
-    alert(
-      'Lỗi truy cập micro: ' + error.message
-    );
-
+  }catch(error){
+    $('status').textContent='● Không mở được micro';
+    alert('Lỗi truy cập micro: '+error.message);
   }
 }
 
-function stop() {
+function stop(){
+  if(!recorder||
+     recorder.state!=='recording'||
+     isStopping)return;
 
-  if (!recorder ||
-      recorder.state !== 'recording' ||
-      isStopping) {
-    return;
-  }
-
-  isStopping = true;
-
+  isStopping=true;
   clearInterval(timer);
-
-  $('stop').disabled = true;
-
-  $('status').textContent =
-    '● Đang lưu audio...';
-
+  $('stop').disabled=true;
+  $('status').textContent='● Đang lưu audio...';
   recorder.stop();
 }
 
-$('start').addEventListener('click', start);
+$('share').addEventListener('click',async()=>{
+  if(!latestBlob)return;
 
-$('stop').addEventListener('click', stop);
+  const ext=latestBlob.type.includes('webm')?'webm':'m4a';
+  const file=new File(
+    [latestBlob],
+    'TOEIC-'+Date.now()+'.'+ext,
+    {type:latestBlob.type||'audio/mp4'}
+  );
 
-$('duration').addEventListener('change', () => {
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({
+        files:[file],
+        title:'Audio luyện nghe TOEIC',
+        text:'Hãy nghe audio này và giải TOEIC. Trả lời đáp án theo thứ tự câu, câu không rõ ghi ?. Không tự đoán.'
+      });
+    }else{
+      alert('Hãy nhấn Tải file audio rồi đính kèm file vào ChatGPT.');
+    }
+  }catch(error){
+    if(error.name!=='AbortError'){
+      alert('Không thể chia sẻ audio: '+error.message);
+    }
+  }
+});
 
-  total = Number($('duration').value);
-  remaining = total;
+$('start').addEventListener('click',start);
+$('stop').addEventListener('click',stop);
 
+$('duration').addEventListener('change',()=>{
+  total=Number($('duration').value);
+  remaining=total;
   display();
-
 });
 
 display();
 </script>
-
 </body>
 </html>
