@@ -6,415 +6,322 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>TOEIC Recorder</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  padding:25px 18px;
-  background:#0b1220;
-  color:white;
-  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-}
-
+body{margin:0;padding:25px 18px;background:#0b1220;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:480px;margin:auto}
-h1{font-size:29px;margin-bottom:5px}
-.sub{color:#9eafc5}
-
-.card{
-  background:#172438;
-  border-radius:20px;
-  padding:22px;
-  margin-top:22px;
-}
-
-.status{color:#aabbd0;line-height:1.5}
-
-#timer{
-  text-align:center;
-  font-size:65px;
-  font-weight:bold;
-  margin:25px 0;
-  font-variant-numeric:tabular-nums;
-}
-
-.bar{
-  height:7px;
-  background:#34445c;
-  border-radius:10px;
-  overflow:hidden;
-}
-
-#progress{
-  height:100%;
-  width:0;
-  background:#4c91ff;
-  transition:width .15s linear;
-}
-
+h1{font-size:29px;margin:0 0 5px}
+.sub{color:#9eafc5;margin-top:0}
+.card{background:#172438;border-radius:20px;padding:22px;margin-top:22px}
+.status{color:#aabbd0;line-height:1.5;min-height:24px}
+#serverStatus{display:block;color:#9eafc5;font-size:13px;line-height:1.5;margin-top:5px}
+#timer{text-align:center;font-size:65px;font-weight:750;margin:25px 0;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:#34445c;border-radius:10px;overflow:hidden}
+#progress{height:100%;width:0;background:#4c91ff;transition:width .15s linear}
 label{display:block;margin-top:18px}
-
-select,button{
-  width:100%;
-  padding:16px;
-  border-radius:12px;
-  border:0;
-  font-size:16px;
-  margin-top:14px;
-}
-
-select{background:#0d1829;color:white}
-button{font-weight:bold}
-#start{background:#347ff0;color:white}
-#stop{background:#34445c;color:white}
-
-button:disabled{opacity:.4}
-
-small{
-  display:block;
-  color:#9eafc5;
-  line-height:1.6;
-  margin-top:15px;
-}
-
-a{
-  display:block;
-  color:#83b5ff;
-  margin-top:18px;
-}
-
+select,button{width:100%;padding:16px;border-radius:12px;border:0;font-size:16px;margin-top:14px}
+select{background:#0d1829;color:#fff}
+button{font-weight:750;cursor:pointer}
+#start{background:#347ff0;color:#fff}
+#stop{background:#34445c;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+small{display:block;color:#9eafc5;line-height:1.6;margin-top:15px}
+a{display:block;color:#83b5ff;margin-top:18px;word-break:break-word}
 audio{width:100%;margin-top:15px}
-
-footer{
-  color:#8799b0;
-  font-size:12px;
-  line-height:1.5;
-  text-align:center;
-  margin-top:25px;
-}
+footer{color:#8799b0;font-size:12px;line-height:1.5;text-align:center;margin-top:25px}
+#aiPanel{margin-top:20px;padding:16px;background:#0d1829;border:1px solid #2c405d;border-radius:15px}
+.ai-title{font-size:18px;font-weight:750;margin:0 0 7px}
+#aiMeta{font-size:12px;color:#9eafc5;line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere}
+#aiResult{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#111f33;border-radius:10px;padding:13px;margin:0;color:#edf4ff;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-height:55vh;overflow:auto}
+#copyResult{background:#263b58;color:#dceaff;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:360px){body{padding:18px 12px}.card{padding:18px}#timer{font-size:56px}}
 </style>
 </head>
-
 <body>
 <main>
-
 <h1>TOEIC Recorder</h1>
 <p class="sub">Luyện nghe tự động · iPhone</p>
-
 <div class="card">
-
-<p class="status" id="status">● Sẵn sàng ghi âm</p>
-
+<p class="status" id="status" role="status" aria-live="polite">● Sẵn sàng ghi âm</p>
+<span id="serverStatus">Đang kiểm tra kết nối AI...</span>
 <div id="timer">00:20</div>
-
-<div class="bar">
-  <div id="progress"></div>
-</div>
-
+<div class="bar"><div id="progress"></div></div>
 <label for="duration">Thời gian mỗi lượt</label>
-
 <select id="duration">
-  <option value="20" selected>20 giây (Test nhanh)</option>
-  <option value="240">4 phút</option>
-  <option value="300">5 phút</option>
+<option value="20" selected>20 giây (Test nhanh)</option>
+<option value="240">4 phút</option>
+<option value="300">5 phút</option>
 </select>
-
-<button id="start">BẮT ĐẦU GHI ÂM</button>
-<button id="stop" disabled>DỪNG GHI ÂM</button>
-
-<small>
-  Cho phép truy cập micro khi được hỏi.
-  Giữ Safari mở và không khóa màn hình khi ghi âm.
-</small>
-
+<button id="start" type="button">BẮT ĐẦU GHI ÂM</button>
+<button id="stop" type="button" disabled>DỪNG GHI ÂM</button>
+<small>Cho phép truy cập micro khi được hỏi. Giữ Safari mở và không khóa màn hình trong lúc ghi âm, upload và chờ Gemini phân tích.</small>
 </div>
-
 <div class="card">
-
 <h3>Bản ghi gần nhất</h3>
-
 <p id="info">Chưa có bản ghi.</p>
-
 <audio id="audio" controls hidden></audio>
-
 <a id="download" hidden>Tải file audio</a>
-
+<section id="aiPanel" hidden aria-live="polite">
+<p class="ai-title">Kết quả phân tích Gemini</p>
+<p id="aiMeta"></p>
+<pre id="aiResult"></pre>
+<button id="copyResult" type="button">SAO CHÉP KẾT QUẢ</button>
+</section>
 </div>
-
-<footer>
-TOEIC Recorder · Phiên bản thử nghiệm
-</footer>
-
+<footer>TOEIC Recorder · Phiên bản thử nghiệm</footer>
 </main>
-
 <script>
+'use strict';
 const $ = id => document.getElementById(id);
+const API_BASE = 'https://toeic-recorder.onrender.com';
+const API_URL = API_BASE + '/upload';
+const HEALTH_URL = API_BASE + '/health';
+const SAVED_RESULT_KEY = 'toeicRecorder.latestResult.v1';
+const PENDING_JOB_KEY = 'toeicRecorder.pendingJob.v1';
+let recorder=null,stream=null,chunks=[],countdownTimer=null,processingTimer=null;
+let remaining=20,total=20,startedAt=0,blobUrl=null,latestBlob=null;
+let isStopping=false,isUploading=false,isRecording=false,currentUploadXhr=null;
+let uploadStartedAt=0,uploadFinished=false,requestBodySent=false;
 
-// Địa chỉ backend Render
-const API_URL = 'https://toeic-recorder.onrender.com/upload';
-
-let recorder = null;
-let stream = null;
-let chunks = [];
-let timer = null;
-
-let remaining = 20;
-let total = 20;
-let startedAt = 0;
-
-let blobUrl = null;
-let latestBlob = null;
-
-let isStopping = false;
-let isUploading = false;
-let isRecording = false;
-
+function formatTime(seconds){
+const value=Math.max(0,Math.floor(seconds));
+return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+}
 function display(){
-  remaining = Math.max(0, remaining);
-
-  const m = String(Math.floor(remaining / 60)).padStart(2,'0');
-  const s = String(remaining % 60).padStart(2,'0');
-
-  $('timer').textContent = m + ':' + s;
-
-  const percent = total > 0
-    ? Math.min(100, (total - remaining) / total * 100)
-    : 0;
-
-  $('progress').style.width = percent + '%';
+remaining=Math.max(0,remaining);
+$('timer').textContent=formatTime(remaining);
+$('progress').style.width=(total>0?Math.min(100,(total-remaining)/total*100):0)+'%';
 }
-
 function getExtension(type){
-  if(type.includes('webm')) return 'webm';
-  if(type.includes('mp4') || type.includes('m4a')) return 'm4a';
-  if(type.includes('ogg')) return 'ogg';
-  return 'audio';
+const value=(type||'').toLowerCase();
+if(value.includes('webm'))return 'webm';
+if(value.includes('mp4')||value.includes('m4a'))return 'm4a';
+if(value.includes('ogg'))return 'ogg';
+if(value.includes('mpeg')||value.includes('mp3'))return 'mp3';
+if(value.includes('wav'))return 'wav';
+return 'audio';
 }
-
 function releaseMicrophone(){
-  if(stream){
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
+if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
 }
-
 function setControls(){
-  $('start').disabled = isRecording || isUploading;
-  $('stop').disabled = !isRecording;
-  $('duration').disabled = isRecording || isUploading;
+$('start').disabled=isRecording||isUploading;
+$('stop').disabled=!isRecording;
+$('duration').disabled=isRecording||isUploading;
+}
+function setStatus(message){$('status').textContent='● '+message;}
+function getResponseJson(xhr){
+if(xhr.response&&typeof xhr.response==='object')return xhr.response;
+try{return JSON.parse(xhr.responseText||'{}');}catch(_){return {};}
+}
+function saveResult(result,filename){
+const saved={
+filename:filename||result.filename||'TOEIC audio',
+size_bytes:Number(result.size_bytes)||0,
+uploaded_at:result.uploaded_at||new Date().toISOString(),
+ai_model:result.ai_model||'Gemini',
+ai_result:String(result.ai_result||''),
+saved_at:new Date().toISOString()
+};
+try{localStorage.setItem(SAVED_RESULT_KEY,JSON.stringify(saved));}catch(error){console.warn(error);}
+}
+function showAiResult(result,filename){
+const aiText=typeof result.ai_result==='string'?result.ai_result.trim():'';
+if(!aiText){$('aiPanel').hidden=true;setStatus('Server đã nhận file nhưng không trả về nội dung phân tích');return false;}
+$('aiResult').textContent=aiText;
+$('aiMeta').textContent=(filename||result.filename||'Audio gần nhất')+' · '+(result.ai_model?'Model: '+result.ai_model:'Model Gemini')+' · '+(result.uploaded_at?new Date(result.uploaded_at).toLocaleString('vi-VN'):new Date().toLocaleString('vi-VN'));
+$('aiPanel').hidden=false;
+return true;
+}
+function restoreSavedResult(){
+try{
+const raw=localStorage.getItem(SAVED_RESULT_KEY);
+if(!raw)return;
+const saved=JSON.parse(raw);
+if(!saved||typeof saved.ai_result!=='string'||!saved.ai_result.trim())return;
+showAiResult(saved,saved.filename);
+$('info').textContent='Kết quả đã lưu trên iPhone. Audio không được lưu sau khi tải lại trang.';
+}catch(error){console.warn(error);}
+}
+async function warmUpServer(){
+try{
+const response=await fetch(HEALTH_URL,{method:'GET',cache:'no-store'});
+if(!response.ok)throw new Error('HTTP '+response.status);
+const health=await response.json();
+$('serverStatus').textContent=health.status==='ok'&&health.ai_configured?'Server AI sẵn sàng · '+(health.model||'Gemini')+'.':'Server đang chạy nhưng cần kiểm tra cấu hình AI.';
+}catch(error){$('serverStatus').textContent='Chưa kết nối được server. Render có thể đang khởi động.';console.warn(error);}
+}
+function savePendingJob(job){
+try{localStorage.setItem(PENDING_JOB_KEY,JSON.stringify({
+job_id:job.job_id,filename:job.filename||'TOEIC audio',
+size_bytes:Number(job.size_bytes)||0,
+uploaded_at:job.uploaded_at||new Date().toISOString(),
+ai_model:job.ai_model||'Gemini'
+}));}catch(error){console.warn(error);}
+}
+function clearPendingJob(){
+try{localStorage.removeItem(PENDING_JOB_KEY);}catch(error){console.warn(error);}
+}
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+
+async function pollJob(jobId,details){
+const pollingStartedAt=Date.now();
+let temporaryErrors=0;
+while(true){
+let response,job;
+try{
+response=await fetch(API_BASE+'/jobs/'+encodeURIComponent(jobId),{method:'GET',cache:'no-store'});
+if(response.status===404){clearPendingJob();throw new Error('Không tìm thấy tác vụ. Có thể server đã khởi động lại.');}
+if(!response.ok)throw new Error('HTTP '+response.status);
+job=await response.json();
+temporaryErrors=0;
+}catch(error){
+if(error.message.includes('Không tìm thấy tác vụ'))throw error;
+temporaryErrors++;
+if(temporaryErrors>=5)throw new Error('Không thể kết nối để lấy kết quả: '+error.message);
+setStatus('Mất kết nối tạm thời · đang thử lại...');
+await delay(4000);
+continue;
+}
+if(job.status==='completed'){
+const result={
+success:true,filename:job.filename||details.filename,
+size_bytes:job.size_bytes||details.size_bytes,
+uploaded_at:job.uploaded_at||details.uploaded_at,
+ai_model:job.ai_model||details.ai_model,
+ai_result:job.ai_result||''
+};
+if(!showAiResult(result,result.filename)){clearPendingJob();throw new Error('Tác vụ hoàn tất nhưng không có nội dung AI trả về.');}
+saveResult(result,result.filename);
+clearPendingJob();
+$('info').textContent='Gemini hoàn tất sau '+formatTime((Date.now()-pollingStartedAt)/1000)+'.';
+setStatus('Gemini phân tích hoàn tất! Kết quả đã hiển thị bên dưới.');
+return result;
+}
+if(job.status==='failed'){clearPendingJob();throw new Error(job.error||'Gemini không xử lý được audio.');}
+const elapsed=(Date.now()-pollingStartedAt)/1000;
+setStatus((job.status==='queued'?'Audio đã vào hàng chờ':'Gemini đang phân tích')+' · '+formatTime(elapsed));
+$('info').textContent='Tác vụ '+jobId.slice(0,8)+' · Trang sẽ tự lấy kết quả khi Gemini hoàn tất.';
+await delay(3000);
+}
 }
 
-async function uploadAudio(blob, filename){
-  isUploading = true;
-  setControls();
+function uploadAudio(blob,filename){
+isUploading=true;setControls();setStatus('Đang upload audio...');
+$('info').textContent='File audio: '+(blob.size/1024).toFixed(0)+' KB. Đang gửi lên server...';
+return new Promise((resolve,reject)=>{
+const xhr=new XMLHttpRequest();currentUploadXhr=xhr;
+xhr.open('POST',API_URL,true);
+xhr.upload.addEventListener('progress',event=>{
+if(event.lengthComputable&&event.total>0){
+setStatus('Đang upload audio: '+Math.round(event.loaded/event.total*100)+'%');
+}
+});
+xhr.addEventListener('load',async()=>{
+const result=getResponseJson(xhr);
+if(xhr.status<200||xhr.status>=300){reject(new Error(result.detail||'Server lỗi HTTP '+xhr.status));return;}
+if(!result.success||!result.job_id){reject(new Error('Server chưa trả mã tác vụ.'));return;}
+const details={
+job_id:result.job_id,filename:result.filename||filename,
+size_bytes:Number(result.size_bytes||blob.size),
+uploaded_at:result.uploaded_at||new Date().toISOString(),
+ai_model:result.ai_model||'Gemini'
+};
+savePendingJob(details);
+setStatus('Đã upload · đang chờ Gemini phân tích...');
+try{resolve(await pollJob(result.job_id,details));}catch(error){reject(error);}
+});
+xhr.addEventListener('error',()=>reject(new Error('Mất kết nối trong lúc upload.')));
+xhr.addEventListener('abort',()=>reject(new Error('Yêu cầu upload bị ngắt.')));
+const formData=new FormData();formData.append('file',blob,filename);xhr.send(formData);
+}).catch(error=>{
+setStatus('Xử lý thất bại: '+error.message);
+$('info').textContent='Chi tiết: '+error.message;
+throw error;
+}).finally(()=>{
+currentUploadXhr=null;isUploading=false;setControls();
+});
+}
 
-  $('status').textContent = '● Đang upload audio lên server...';
-
-  try{
-    const formData = new FormData();
-    formData.append('file', blob, filename);
-
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if(!response.ok){
-      throw new Error(
-        result.detail || 'Server trả về lỗi ' + response.status
-      );
-    }
-
-    if(!result.success){
-      throw new Error('Server chưa xác nhận file được tải lên.');
-    }
-
-    $('status').textContent = '● Upload thành công!';
-    $('info').textContent =
-      'Đã upload ' +
-      (result.size_bytes / 1024).toFixed(0) +
-      ' KB lên server.';
-
-  }catch(error){
-    $('status').textContent = '● Upload thất bại';
-
-    $('info').textContent =
-      'Audio vẫn còn trên iPhone. Lỗi: ' + error.message;
-
-  }finally{
-    isUploading = false;
-    setControls();
-  }
+function restorePendingJob(){
+let saved;
+try{saved=JSON.parse(localStorage.getItem(PENDING_JOB_KEY)||'null');}
+catch(error){clearPendingJob();return;}
+if(!saved||!saved.job_id)return;
+isUploading=true;setControls();
+setStatus('Đang nối lại tác vụ Gemini...');
+pollJob(saved.job_id,saved).catch(error=>{
+setStatus('Không thể lấy lại kết quả: '+error.message);
+$('info').textContent='Nếu tác vụ đã mất do server khởi động lại, hãy gửi lại audio.';
+}).finally(()=>{isUploading=false;setControls();});
 }
 
 async function start(){
-  if(isRecording || isUploading) return;
-
-  if(!navigator.mediaDevices?.getUserMedia ||
-     !window.MediaRecorder){
-    alert('Safari không hỗ trợ ghi âm trên thiết bị này.');
-    return;
-  }
-
-  try{
-    $('status').textContent = '● Đang mở micro...';
-
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false
-      }
-    });
-
-    chunks = [];
-    isStopping = false;
-
-    const supportedTypes = [
-      'audio/mp4',
-      'audio/webm;codecs=opus',
-      'audio/webm'
-    ];
-
-    const selectedType = supportedTypes.find(type =>
-      MediaRecorder.isTypeSupported(type)
-    );
-
-    recorder = selectedType
-      ? new MediaRecorder(stream, {mimeType:selectedType})
-      : new MediaRecorder(stream);
-
-    recorder.ondataavailable = event => {
-      if(event.data && event.data.size > 0){
-        chunks.push(event.data);
-      }
-    };
-
-    recorder.onstop = async () => {
-      clearInterval(timer);
-      releaseMicrophone();
-
-      const mimeType = recorder.mimeType || 'audio/mp4';
-
-      const blob = new Blob(chunks, {
-        type: mimeType
-      });
-
-      if(blob.size === 0){
-        $('status').textContent = '● Không có dữ liệu audio';
-        $('info').textContent = 'Hãy thử ghi âm lại.';
-        isRecording = false;
-        setControls();
-        return;
-      }
-
-      latestBlob = blob;
-
-      if(blobUrl){
-        URL.revokeObjectURL(blobUrl);
-      }
-
-      blobUrl = URL.createObjectURL(blob);
-
-      $('audio').src = blobUrl;
-      $('audio').hidden = false;
-
-      const ext = getExtension(mimeType);
-      const filename = 'TOEIC-' + Date.now() + '.' + ext;
-
-      $('download').href = blobUrl;
-      $('download').download = filename;
-      $('download').hidden = false;
-
-      $('info').textContent =
-        'Đã ghi ' + (blob.size / 1024).toFixed(0) + ' KB.';
-
-      isRecording = false;
-      remaining = 0;
-      display();
-
-      // Tự động tải file lên backend
-      await uploadAudio(blob, filename);
-    };
-
-    total = Number($('duration').value);
-    remaining = total;
-    startedAt = Date.now();
-
-    recorder.start(1000);
-
-    isRecording = true;
-    setControls();
-
-    $('status').textContent = '● Đang ghi âm';
-
-    display();
-
-    timer = setInterval(() => {
-      const elapsed = Math.floor(
-        (Date.now() - startedAt) / 1000
-      );
-
-      remaining = Math.max(0, total - elapsed);
-      display();
-
-      if(elapsed >= total){
-        stop();
-      }
-    }, 200);
-
-  }catch(error){
-    clearInterval(timer);
-    releaseMicrophone();
-
-    isRecording = false;
-    isStopping = false;
-
-    $('status').textContent = '● Không mở được micro';
-
-    setControls();
-
-    alert('Lỗi truy cập micro: ' + error.message);
-  }
+if(isRecording||isUploading)return;
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+alert('Safari không hỗ trợ ghi âm trên thiết bị này.');return;
 }
-
+try{
+setStatus('Đang mở micro...');
+stream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+});
+chunks=[];isStopping=false;
+const types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
+const selected=types.find(type=>MediaRecorder.isTypeSupported(type));
+recorder=selected?new MediaRecorder(stream,{mimeType:selected}):new MediaRecorder(stream);
+recorder.ondataavailable=event=>{if(event.data&&event.data.size>0)chunks.push(event.data);};
+recorder.onstop=async()=>{
+clearInterval(countdownTimer);releaseMicrophone();
+const mime=recorder.mimeType||'audio/mp4';
+const blob=new Blob(chunks,{type:mime});
+if(blob.size===0){setStatus('Không có dữ liệu audio');isRecording=false;setControls();return;}
+latestBlob=blob;
+if(blobUrl)URL.revokeObjectURL(blobUrl);
+blobUrl=URL.createObjectURL(blob);
+$('audio').src=blobUrl;$('audio').hidden=false;
+const filename='TOEIC-'+Date.now()+'.'+getExtension(mime);
+$('download').href=blobUrl;$('download').download=filename;$('download').hidden=false;
+$('info').textContent='Đã ghi '+(blob.size/1024).toFixed(0)+' KB. Đang gửi lên server...';
+isRecording=false;remaining=0;display();setControls();
+try{await uploadAudio(blob,filename);}catch(error){console.error(error);}
+};
+total=Number($('duration').value);remaining=total;startedAt=Date.now();
+recorder.start(1000);isRecording=true;setControls();setStatus('Đang ghi âm');display();
+countdownTimer=setInterval(()=>{
+const elapsed=Math.floor((Date.now()-startedAt)/1000);
+remaining=Math.max(0,total-elapsed);display();
+if(elapsed>=total)stop();
+},200);
+}catch(error){
+clearInterval(countdownTimer);releaseMicrophone();
+isRecording=false;isStopping=false;setStatus('Không mở được micro');setControls();
+alert('Lỗi truy cập micro: '+error.message);
+}
+}
 function stop(){
-  if(!recorder ||
-     recorder.state !== 'recording' ||
-     isStopping){
-    return;
-  }
-
-  isStopping = true;
-
-  clearInterval(timer);
-
-  $('stop').disabled = true;
-  $('status').textContent = '● Đang hoàn tất bản ghi...';
-
-  recorder.stop();
+if(!recorder||recorder.state!=='recording'||isStopping)return;
+isStopping=true;clearInterval(countdownTimer);
+$('stop').disabled=true;setStatus('Đang hoàn tất bản ghi...');recorder.stop();
 }
-
-$('start').addEventListener('click', start);
-$('stop').addEventListener('click', stop);
-
-$('duration').addEventListener('change', () => {
-  total = Number($('duration').value);
-  remaining = total;
-  display();
+async function copyResult(){
+const text=$('aiResult').textContent||'';
+if(!text.trim())return;
+try{await navigator.clipboard.writeText(text);setStatus('Đã sao chép kết quả.');}
+catch(error){alert('Nhấn giữ phần kết quả để chọn và sao chép.');}
+}
+$('start').addEventListener('click',start);
+$('stop').addEventListener('click',stop);
+$('copyResult').addEventListener('click',copyResult);
+$('duration').addEventListener('change',()=>{
+total=Number($('duration').value);remaining=total;display();
 });
-
-window.addEventListener('pagehide', () => {
-  clearInterval(timer);
-  // Không thể đảm bảo upload hoàn tất nếu đóng trang
-});
-
+restoreSavedResult();
+restorePendingJob();
+warmUpServer();
 display();
 setControls();
 </script>
-
 </body>
 </html>
